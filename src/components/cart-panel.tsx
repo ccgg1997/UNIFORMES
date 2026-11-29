@@ -8,7 +8,8 @@ import { CartIcon } from "@/components/cart-icon";
 import { useCart } from "@/components/cart-provider";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { formatPrice, schoolName } from "@/data/products";
-import { pushDataLayer } from "@/lib/analytics";
+import { trackWhatsAppLead } from "@/lib/analytics";
+import { LEGAL_PATHS } from "@/lib/legal";
 import { CART_MAX_QUANTITY, isLowStock, prendas } from "@/lib/cart";
 import { PRODUCTS_PATH } from "@/lib/routes";
 import { useOverlay } from "@/lib/use-overlay";
@@ -104,7 +105,7 @@ function CartSheet() {
               {context.inventoryStale ? (
                 <p
                   role="status"
-                  className="mb-4 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-[11px] font-semibold text-ink"
+                  className="mb-4 rounded-xl border border-gold/40 bg-gold/10 px-3 py-2 text-[12px] font-semibold text-ink"
                 >
                   Mostrando el último respaldo validado del inventario: la
                   tienda confirma precio y disponibilidad por WhatsApp.
@@ -126,7 +127,7 @@ function CartSheet() {
               </ul>
 
               {!storageAvailable ? (
-                <p className="mt-4 text-[11px] text-muted">
+                <p className="mt-4 text-[12px] text-muted">
                   Tu navegador no permite guardar el carrito, así que se pierde
                   al recargar la página.
                 </p>
@@ -174,10 +175,8 @@ function CartSheet() {
               target="_blank"
               rel="noreferrer"
               onClick={() => {
-                pushDataLayer({
-                  event: "whatsapp_lead",
+                trackWhatsAppLead({
                   origen: "carrito",
-                  currency: "COP",
                   value: cart.total,
                   items: orderLines.map((line) => ({
                     item_id: String(line.odooId),
@@ -193,9 +192,17 @@ function CartSheet() {
               Consultar todo por WhatsApp
             </a>
 
-            <p className="mt-3 text-center text-[11px] text-muted">
+            <p className="mt-3 text-center text-[12px] text-muted">
               Un solo mensaje con todas las prendas. La tienda confirma precio y
-              disponibilidad.
+              disponibilidad. Al escribirnos aceptas la{" "}
+              <Link
+                href={LEGAL_PATHS.privacy}
+                onClick={close}
+                className="font-semibold text-primary underline underline-offset-2"
+              >
+                política de tratamiento de datos
+              </Link>
+              .
             </p>
 
             {confirmClear ? (
@@ -268,7 +275,7 @@ function CartRow({
       </span>
 
       <div className="min-w-0 pr-9">
-        <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-primary">
+        <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary">
           {schoolName(school)}
         </p>
         <p className="mt-0.5 text-[13px] leading-snug text-ink">{name}</p>
@@ -278,19 +285,19 @@ function CartRow({
         </p>
 
         {line.status === "no-disponible" ? (
-          <p className="mt-1 text-[11px] font-semibold text-[#c82b31]">
+          <p className="mt-1 text-[12px] font-semibold text-[#c82b31]">
             Ya no está en el catálogo. Quítala para continuar.
           </p>
         ) : null}
         {/* Nunca decimos que algo se agotó: eso lo confirma la tienda. Lo único
             que se anuncia es que quedan pocas, y solo si de verdad quedan. */}
         {pocas ? (
-          <p className="mt-1 text-[11px] font-bold text-ink">
+          <p className="mt-1 text-[12px] font-bold text-ink">
             ¡Últimas unidades!
           </p>
         ) : null}
         {line.priceChanged && line.unitPrice !== null ? (
-          <p className="mt-1 text-[11px] text-muted">
+          <p className="mt-1 text-[12px] text-muted">
             El precio cambió desde que la agregaste.
           </p>
         ) : null}

@@ -2,13 +2,19 @@ import type { SchoolId } from "@/types/product";
 
 export const PRODUCTS_PATH = "/productos";
 
-/** Query key that preselects a school on the products page. */
+/**
+ * Query que antes preseleccionaba el colegio (/productos?colegio=comfandi).
+ * Ya no se lee en el servidor: leerla volvía dinámica a /productos y cada
+ * visita esperaba al inventario (~7-11 s). next.config.ts redirige esas URLs
+ * viejas a la página estática de cada colegio.
+ */
 export const SCHOOL_PARAM = "colegio";
 
 /**
- * Productos is its own route now: the header, the hero and the school cards
- * all navigate here instead of scrolling to a section.
+ * Cada colegio tiene su propia página estática: /productos/comfandi y
+ * /productos/arquidiocesanos. El header, el hero y las tarjetas de colegio
+ * navegan aquí en vez de hacer scroll a una sección.
  */
 export function productsHref(school?: SchoolId) {
-  return school ? `${PRODUCTS_PATH}?${SCHOOL_PARAM}=${school}` : PRODUCTS_PATH;
+  return school ? `${PRODUCTS_PATH}/${school}` : PRODUCTS_PATH;
 }

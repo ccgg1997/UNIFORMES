@@ -8,7 +8,7 @@ import { useCart } from "@/components/cart-provider";
 import { PhotoPending } from "@/components/product-card";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { formatPrice, schoolName } from "@/data/products";
-import { pushDataLayer } from "@/lib/analytics";
+import { trackWhatsAppLead } from "@/lib/analytics";
 import { CART_MAX_QUANTITY, isLowStock, prendas } from "@/lib/cart";
 import { useOverlay } from "@/lib/use-overlay";
 import { productWhatsAppUrl } from "@/lib/whatsapp";
@@ -89,7 +89,7 @@ export function ProductDrawer({
             para no empujar las tallas y los botones fuera de pantalla. */}
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-3 sm:px-6 sm:py-4">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-primary">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-primary">
               {schoolName(product.school)}
             </p>
             <h2
@@ -164,7 +164,7 @@ export function ProductDrawer({
                   sizes="(max-width: 640px) 120px, 240px"
                   className="object-contain"
                 />
-                <span className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-center gap-1 rounded-full bg-background/90 py-1 text-[10px] font-bold text-primary shadow-[0_4px_12px_rgba(7,28,58,0.14)] transition-colors group-hover:bg-background sm:inset-x-auto sm:right-2 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[11px]">
+                <span className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-center gap-1 rounded-full bg-background/90 py-1 text-[11px] font-bold text-primary shadow-[0_4px_12px_rgba(7,28,58,0.14)] transition-colors group-hover:bg-background sm:inset-x-auto sm:right-2 sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[12px]">
                   <ZoomIcon />
                   Ampliar
                 </span>
@@ -197,7 +197,7 @@ export function ProductDrawer({
               {lowStock ? (
                 <p
                   role="status"
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-2.5 py-1 text-[11px] font-bold text-ink"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-2.5 py-1 text-[12px] font-bold text-ink"
                 >
                   <span
                     aria-hidden="true"
@@ -218,7 +218,7 @@ export function ProductDrawer({
                 Talla
               </legend>
               <div className="ml-auto flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-muted">
+                <span className="text-[12px] font-semibold text-muted">
                   Cantidad
                 </span>
                 <div className="inline-flex items-center gap-0.5 rounded-full border border-border p-0.5">
@@ -320,10 +320,8 @@ export function ProductDrawer({
                 setError(true);
                 return;
               }
-              pushDataLayer({
-                event: "whatsapp_lead",
+              trackWhatsAppLead({
                 origen: "producto",
-                currency: "COP",
                 value: selectedVariant.price * quantity,
                 items: [
                   {
@@ -355,7 +353,7 @@ export function ProductDrawer({
               </button>
             </p>
           ) : (
-            <p className="mt-2.5 text-center text-[11px] text-muted">
+            <p className="mt-2.5 text-center text-[12px] text-muted">
               Agrega varias prendas y consúltalas todas en un solo mensaje.
             </p>
           )}

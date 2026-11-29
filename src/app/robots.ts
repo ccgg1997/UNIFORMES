@@ -7,10 +7,11 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      // /inventario es consulta interna (además lleva noindex); /api no es
-      // contenido; /page/ se bloquea de forma preventiva por si algún día
-      // aparece paginación autogenerada.
-      disallow: ["/inventario", "/api/", "/page/"],
+      // /api no es contenido; /page/ se bloquea de forma preventiva por si algún
+      // día aparece paginación autogenerada. /inventario NO va aquí: lleva
+      // noindex (meta y cabecera X-Robots-Tag), y Google solo puede obedecerlo
+      // si puede leer la página.
+      disallow: ["/api/", "/page/"],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

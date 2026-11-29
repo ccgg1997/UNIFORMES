@@ -8,14 +8,17 @@ Datos clave:
 - WhatsApp: +57 313 353 4097.
 - Colegios atendidos: Colegios Arquidiocesanos y Comfandi.
 - Prendas: guayaberas, camibusos, camisas de educación física, pantalones, jardineras y sudaderas (uniforme diario y de educación física).
-- Los precios, tallas y existencias del catálogo se sincronizan a diario con el inventario de la tienda.
+- Los precios, tallas y existencias del catálogo salen del inventario de la tienda; la tienda confirma precio y disponibilidad por WhatsApp antes del pago.
 
 ## Páginas
 
 - [Inicio](https://www.manantialdemoda.com/): presentación de la tienda, acceso rápido por colegio, prendas destacadas y preguntas frecuentes.
 - [Catálogo de productos](https://www.manantialdemoda.com/productos): grilla completa de prendas con filtro por colegio, tallas y precios actualizados.
-- [Uniformes Arquidiocesanos](https://www.manantialdemoda.com/productos?colegio=arquidiocesanos): catálogo filtrado para Colegios Arquidiocesanos.
-- [Uniformes Comfandi](https://www.manantialdemoda.com/productos?colegio=comfandi): catálogo filtrado para colegios Comfandi.
+- [Uniformes Arquidiocesanos](https://www.manantialdemoda.com/productos/arquidiocesanos): prendas de los Colegios Arquidiocesanos.
+- [Uniformes Comfandi](https://www.manantialdemoda.com/productos/comfandi): prendas de los colegios Comfandi.
+- [Términos y condiciones, cambios y garantías](https://www.manantialdemoda.com/terminos-y-condiciones): pagos, entregas, derecho de retracto, garantía legal y cambios.
+- [Política de tratamiento de datos y cookies](https://www.manantialdemoda.com/politica-de-privacidad): cómo se tratan los datos personales (Ley 1581 de 2012).
+- [Peticiones, quejas y reclamos](https://www.manantialdemoda.com/pqr): formulario con número de radicado.
 
 ## Cómo comprar
 

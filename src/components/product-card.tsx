@@ -22,7 +22,7 @@ export function ProductCard({
       onClick={() => onSelect(product)}
       className="group flex h-full w-full flex-col rounded-2xl border border-card-border bg-background p-3 text-left transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:p-3.5"
     >
-      <span className="inline-flex self-start rounded-full border border-primary/25 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.07em] text-primary sm:text-[10px]">
+      <span className="inline-flex self-start rounded-full border border-primary/25 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.07em] text-primary sm:text-[11px]">
         {schoolName(product.school)}
       </span>
 
@@ -48,7 +48,7 @@ export function ProductCard({
         {formatPrice(minimumPrice)}
       </span>
 
-      <span className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+      <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-semibold text-primary">
         Ver tallas y precios
         <svg
           viewBox="0 0 24 24"
@@ -88,7 +88,7 @@ export function PhotoPending() {
         <path d="M8 3.5 4 5.5v4h2.5V20h11V9.5H20v-4l-4-2" />
         <path d="M8 3.5a4 4 0 0 0 8 0" />
       </svg>
-      <span className="text-[10px] font-semibold leading-tight text-muted">
+      <span className="text-[11px] font-semibold leading-tight text-muted">
         Foto en camino
       </span>
     </span>

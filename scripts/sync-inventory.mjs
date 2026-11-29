@@ -1,10 +1,14 @@
 /**
- * Trae precios, existencias y tallas desde el MCP de Odoo (n8n) y los deja en
+ * Trae precios, existencias y tallas desde Odoo y los deja en
  * src/data/inventory.json. No toca products.ts: el catálogo del sitio manda
  * sobre nombres e imágenes, este archivo solo aporta los datos que cambian.
  *
- * Uso: node scripts/sync-inventory.mjs
- * Requiere ODOO_MCP_URL en el entorno (ver .env.local).
+ * Uso: node scripts/sync-inventory.mjs [--from-file variantes.json]
+ * Fuente, en este orden:
+ *   1. --from-file: lista de variantes exportada de Odoo
+ *      ([{ id, display_name, lst_price, qty_available }]).
+ *   2. Odoo directo: ODOO_URL, ODOO_DB, ODOO_LOGIN y ODOO_API_KEY.
+ *   3. El MCP de n8n: ODOO_MCP_URL (ver .env.local).
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -17,9 +21,57 @@ const TOOL = "verificar_inventario";
 const LETRAS = ["XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL"];
 
 const URL_MCP = process.env.ODOO_MCP_URL;
-if (!URL_MCP) {
-  console.error("Falta ODOO_MCP_URL. Definelo en .env.local o en el entorno.");
+const fromFileIndex = process.argv.indexOf("--from-file");
+const FROM_FILE = fromFileIndex !== -1 ? process.argv[fromFileIndex + 1] : null;
+const ODOO = {
+  url: process.env.ODOO_URL?.replace(/\/+$/, ""),
+  db: process.env.ODOO_DB,
+  login: process.env.ODOO_LOGIN,
+  apiKey: process.env.ODOO_API_KEY,
+};
+const ODOO_DIRECT = Boolean(ODOO.url && ODOO.db && ODOO.login && ODOO.apiKey);
+if (!FROM_FILE && !ODOO_DIRECT && !URL_MCP) {
+  console.error(
+    "Sin fuente: usa --from-file, o define ODOO_URL, ODOO_DB, ODOO_LOGIN y ODOO_API_KEY, o ODOO_MCP_URL.",
+  );
   process.exit(1);
+}
+
+/** Llamada JSON-RPC a la API externa de Odoo 18. */
+async function odooCall(service, method, args) {
+  const res = await fetch(`${ODOO.url}/jsonrpc`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", method: "call", params: { service, method, args } }),
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) throw new Error(`Odoo HTTP ${res.status} ${res.statusText}`);
+  const payload = await res.json();
+  if (payload.error) {
+    throw new Error(`Odoo: ${payload.error.data?.message ?? payload.error.message}`);
+  }
+  return payload.result;
+}
+
+async function fetchVariantsFromOdoo() {
+  const uid = await odooCall("common", "authenticate", [ODOO.db, ODOO.login, ODOO.apiKey, {}]);
+  if (!uid) throw new Error("Odoo rechazó el usuario o la API key");
+  const rows = await odooCall("object", "execute_kw", [
+    ODOO.db,
+    uid,
+    ODOO.apiKey,
+    "product.product",
+    "search_read",
+    [[["sale_ok", "=", true]]],
+    { fields: ["display_name", "lst_price", "qty_available"], order: "display_name asc" },
+  ]);
+  // Odoo devuelve flotantes (34000.0, 13.0); el validador exige enteros.
+  return rows.map((row) => ({
+    id: row.id,
+    display_name: row.display_name,
+    lst_price: Math.round(row.lst_price),
+    qty_available: Math.round(row.qty_available),
+  }));
 }
 
 /** El servidor responde SSE aunque pidamos JSON: hay que sacar el `data:`. */
@@ -46,7 +98,7 @@ async function rpc(body, sessionId) {
   return { res, text: await res.text() };
 }
 
-async function fetchVariants() {
+async function fetchVariantsFromMcp() {
   const init = await rpc({
     id: 1,
     method: "initialize",
@@ -66,9 +118,17 @@ async function fetchVariants() {
     sessionId,
   );
   const result = parseSse(call.text);
-  const variants = JSON.parse(result.content[0].text);
+  return JSON.parse(result.content[0].text);
+}
+
+async function fetchVariants() {
+  const variants = FROM_FILE
+    ? JSON.parse(await readFile(resolve(process.cwd(), FROM_FILE), "utf8"))
+    : ODOO_DIRECT
+      ? await fetchVariantsFromOdoo()
+      : await fetchVariantsFromMcp();
   if (!Array.isArray(variants)) {
-    throw new Error("El MCP no devolvió una lista de variantes");
+    throw new Error("La fuente no devolvió una lista de variantes");
   }
   const valid = variants.every(
     (variant) =>
@@ -81,7 +141,7 @@ async function fetchVariants() {
       variant.display_name.trim() !== "",
   );
   if (!valid) {
-    throw new Error("El MCP devolvió variantes con un formato inválido");
+    throw new Error("La fuente devolvió variantes con un formato inválido");
   }
   await validateCoverage(variants);
   return variants;

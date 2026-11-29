@@ -24,7 +24,7 @@ export function SchoolQuickSelector() {
             <span className="relative block h-44 w-full sm:h-48">
               <Image
                 src={school.image}
-                alt={`Uniformes de ${school.name}`}
+                alt={school.imageAlt}
                 fill
                 sizes="(max-width: 640px) 40vw, 220px"
                 className="object-contain object-bottom"

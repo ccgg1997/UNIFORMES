@@ -11,6 +11,22 @@ const TOOL = "verificar_inventario";
 const UN_DIA = 86400;
 
 /**
+ * Cuánto se espera a la fuente de inventario antes de darla por caída. Antes
+ * eran 20 s por llamada: cuando el MCP de n8n dejó de responder (corte del
+ * 2-nov-2026), cada render de /productos esperaba ~11 s y PageSpeed Insights
+ * abortaba la página con net::ERR_TIMED_OUT.
+ */
+const FETCH_TIMEOUT_MS = 4_000;
+
+/**
+ * Tras un fallo no se vuelve a llamar a la fuente durante este tiempo: el
+ * siguiente render sirve el respaldo de inmediato en vez de esperar otro
+ * timeout. El cron (refreshInventory) ignora la pausa y reintenta siempre.
+ */
+const FAILURE_COOLDOWN_MS = 10 * 60_000;
+let lastFailureAt = 0;
+
+/**
  * Productos que existen en Odoo pero no se publican: la guayabera delgada
  * (la gruesa si va), los logos sueltos y las medias.
  */
@@ -118,10 +134,125 @@ async function rpc(url: string, body: object, sessionId?: string | null) {
     },
     body: JSON.stringify({ jsonrpc: "2.0", ...body }),
     cache: "no-store",
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`MCP HTTP ${res.status}`);
   return { res, text: await res.text() };
+}
+
+/**
+ * Llamada a la API externa de Odoo (JSON-RPC, Odoo 18). Se autentica con una
+ * API key de un usuario de solo lectura, no con la contraseña: se crea en
+ * Odoo > Preferencias > Seguridad de la cuenta > Nueva clave API.
+ */
+async function odooCall(service: string, method: string, args: unknown[]) {
+  const base = process.env.ODOO_URL!.replace(/\/+$/, "");
+  const res = await fetch(`${base}/jsonrpc`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      method: "call",
+      params: { service, method, args },
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Odoo HTTP ${res.status}`);
+  const payload = await res.json();
+  if (payload.error) {
+    throw new Error(
+      `Odoo: ${payload.error.data?.message ?? payload.error.message ?? "error"}`,
+    );
+  }
+  return payload.result;
+}
+
+type OdooRow = {
+  id: number;
+  display_name: string;
+  lst_price: number;
+  qty_available: number;
+};
+
+/** Variantes vendibles leídas directo de Odoo, con el mismo formato del MCP. */
+async function fetchVariantsFromOdoo(): Promise<OdooVariant[]> {
+  const db = process.env.ODOO_DB!;
+  const login = process.env.ODOO_LOGIN!;
+  const apiKey = process.env.ODOO_API_KEY!;
+
+  const uid = await odooCall("common", "authenticate", [db, login, apiKey, {}]);
+  if (!uid) throw new Error("Odoo rechazó el usuario o la API key");
+
+  const rows: OdooRow[] = await odooCall("object", "execute_kw", [
+    db,
+    uid,
+    apiKey,
+    "product.product",
+    "search_read",
+    [[["sale_ok", "=", true]]],
+    {
+      fields: ["display_name", "lst_price", "qty_available"],
+      order: "display_name asc",
+    },
+  ]);
+
+  // Odoo devuelve flotantes (34000.0, 13.0); el validador exige enteros.
+  return parseVariants(
+    rows.map((row) => ({
+      id: row.id,
+      display_name: row.display_name,
+      lst_price: Math.round(row.lst_price),
+      qty_available: Math.round(row.qty_available),
+    })),
+  );
+}
+
+/** Variantes desde el MCP de n8n (fuente original). */
+async function fetchVariantsFromMcp(url: string): Promise<OdooVariant[]> {
+  const init = await rpc(url, {
+    id: 1,
+    method: "initialize",
+    params: {
+      protocolVersion: "2024-11-05",
+      capabilities: {},
+      clientInfo: { name: "manantial-web", version: "1.0" },
+    },
+  });
+  const sessionId = init.res.headers.get("mcp-session-id");
+  parseSse(init.text);
+
+  await rpc(url, { method: "notifications/initialized" }, sessionId);
+
+  const call = await rpc(
+    url,
+    { id: 2, method: "tools/call", params: { name: TOOL, arguments: {} } },
+    sessionId,
+  );
+  const result = parseSse(call.text);
+  const content = result?.content?.find(
+    (item: { type?: string; text?: string }) =>
+      item.type === "text" && typeof item.text === "string",
+  );
+  if (!content?.text) {
+    throw new Error("El MCP no devolvió contenido de inventario");
+  }
+
+  return parseVariants(JSON.parse(content.text));
+}
+
+/**
+ * Fuente activa: Odoo directo si están sus cuatro variables; si no, el MCP de
+ * n8n. Sin ninguna, el sitio vive del respaldo commiteado.
+ */
+function configuredSource(): (() => Promise<OdooVariant[]>) | null {
+  const { ODOO_URL, ODOO_DB, ODOO_LOGIN, ODOO_API_KEY, ODOO_MCP_URL } =
+    process.env;
+  if (ODOO_URL && ODOO_DB && ODOO_LOGIN && ODOO_API_KEY) {
+    return fetchVariantsFromOdoo;
+  }
+  if (ODOO_MCP_URL) return () => fetchVariantsFromMcp(ODOO_MCP_URL);
+  return null;
 }
 
 /** Letras primero en su orden natural, luego numéricas ascendente, y al final
@@ -186,39 +317,26 @@ function missingExpectedNames(variants: OdooVariant[]) {
     .filter((name) => !received.has(name));
 }
 
-async function fetchInventory(): Promise<Inventory> {
-  const url = process.env.ODOO_MCP_URL;
-  if (!url) throw new Error("Falta ODOO_MCP_URL");
-
-  const init = await rpc(url, {
-    id: 1,
-    method: "initialize",
-    params: {
-      protocolVersion: "2024-11-05",
-      capabilities: {},
-      clientInfo: { name: "manantial-web", version: "1.0" },
-    },
-  });
-  const sessionId = init.res.headers.get("mcp-session-id");
-  parseSse(init.text);
-
-  await rpc(url, { method: "notifications/initialized" }, sessionId);
-
-  const call = await rpc(
-    url,
-    { id: 2, method: "tools/call", params: { name: TOOL, arguments: {} } },
-    sessionId,
-  );
-  const result = parseSse(call.text);
-  const content = result?.content?.find(
-    (item: { type?: string; text?: string }) =>
-      item.type === "text" && typeof item.text === "string",
-  );
-  if (!content?.text) {
-    throw new Error("El MCP no devolvió contenido de inventario");
+async function fetchInventory({ force = false } = {}): Promise<Inventory> {
+  const fetchVariants = configuredSource();
+  if (!fetchVariants) {
+    throw new Error(
+      "Sin fuente de inventario: define ODOO_URL, ODOO_DB, ODOO_LOGIN y ODOO_API_KEY (o ODOO_MCP_URL)",
+    );
+  }
+  if (!force && Date.now() - lastFailureAt < FAILURE_COOLDOWN_MS) {
+    throw new Error("La fuente de inventario falló hace poco; se usa el respaldo");
   }
 
-  const variants = parseVariants(JSON.parse(content.text));
+  let variants: OdooVariant[];
+  try {
+    variants = await fetchVariants();
+  } catch (error) {
+    lastFailureAt = Date.now();
+    throw error;
+  }
+  lastFailureAt = 0;
+
   const excluded = excludedNames(variants);
   const missing = missingExpectedNames(variants);
   if (!variants.length || missing.length) {
@@ -254,7 +372,7 @@ const cached = unstable_cache(loadInventoryForCache, ["odoo-inventario"], {
  * Solo después la promueve a la entrada cacheada que consumen las páginas.
  */
 export async function refreshInventory(): Promise<Inventory> {
-  const fresh = await fetchInventory();
+  const fresh = await fetchInventory({ force: true });
   preparedInventory = fresh;
   revalidateTag(INVENTORY_TAG, { expire: 0 });
 
@@ -274,7 +392,10 @@ export async function getInventory(): Promise<Inventory> {
   try {
     return await cached();
   } catch (error) {
-    console.error("[inventario] MCP no disponible, usando snapshot:", error);
+    console.error(
+      "[inventario] Fuente no disponible, usando el respaldo:",
+      error instanceof Error ? `${error.name}: ${error.message}` : error,
+    );
     const variants = snapshot.products.flatMap((product) =>
       product.sizes.map((size) => ({
         id: size.odooId,

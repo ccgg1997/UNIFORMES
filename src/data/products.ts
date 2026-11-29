@@ -5,38 +5,37 @@ export const WHATSAPP_PHONE = "573133534097";
 export const WHATSAPP_DISPLAY = "+57 313 353 4097";
 
 /**
- * Desvío temporal: Kapso está caído y el número de siempre no recibe los
- * mensajes del sitio. Hasta el 24 de septiembre de 2026 todo va al número
- * temporal; desde el 25 a las 00:01 (hora de Colombia) vuelve solo al de
- * siempre. Pasada la fecha se puede borrar este bloque.
+ * El desvío temporal de septiembre de 2026 (número 318 651 7885) ya venció.
+ * Quedaba en el HTML estático de la 404 y rompía la coherencia del teléfono
+ * (NAP) que Google compara entre el sitio, el schema y el Perfil de Empresa.
  */
-const TEMP_WHATSAPP_PHONE = "573186517885";
-const TEMP_WHATSAPP_DISPLAY = "+57 318 651 7885";
-const TEMP_WHATSAPP_UNTIL = Date.parse("2026-09-25T00:01:00-05:00");
-
-const isTempWhatsApp = (now: number) => now < TEMP_WHATSAPP_UNTIL;
-
-/** Número al que deben ir los mensajes en este momento. */
-export function whatsappPhone(now = Date.now()) {
-  return isTempWhatsApp(now) ? TEMP_WHATSAPP_PHONE : WHATSAPP_PHONE;
+export function whatsappPhone() {
+  return WHATSAPP_PHONE;
 }
 
-export function whatsappDisplay(now = Date.now()) {
-  return isTempWhatsApp(now) ? TEMP_WHATSAPP_DISPLAY : WHATSAPP_DISPLAY;
+export function whatsappDisplay() {
+  return WHATSAPP_DISPLAY;
 }
 
+/**
+ * Las tarjetas de colegio muestran una prenda real. Las fotos anteriores de
+ * /images/colegios/ eran estudiantes generados con IA con parches ilegibles
+ * ("uninodal" en vez de Comfandi).
+ */
 export const schools: School[] = [
   {
     id: "arquidiocesanos",
     name: "Arquidiocesanos",
-    tagline: "Así luce puesto",
-    image: "/images/colegios/arquidiocesanos.webp",
+    tagline: "Uniforme diario y de educación física",
+    image: "/images/productos/arqui-jardinera.webp",
+    imageAlt: "Jardinera a cuadros del uniforme de los Colegios Arquidiocesanos",
   },
   {
     id: "comfandi",
     name: "Comfandi",
-    tagline: "Comodidad para cada día",
-    image: "/images/colegios/comfandi.webp",
+    tagline: "Camibuso y sudadera",
+    image: "/images/productos/comfandi-camibuso.webp",
+    imageAlt: "Camibuso blanco tipo polo del uniforme de Comfandi",
   },
 ];
 

@@ -110,6 +110,102 @@ body {
   }
 }
 
+/* Enlace "Saltar al contenido" (WCAG 2.4.1): invisible hasta recibir foco. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -6rem;
+  z-index: 100;
+  border-radius: 0.75rem;
+  background: var(--primary);
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* iOS Safari hace zoom al enfocar un campo con letra menor de 16 px: la
+   búsqueda del catálogo usaba 13 px. */
+@media (max-width: 767px) {
+  input[type="search"],
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Páginas legales: listas, enlaces y tablas legibles en celular. */
+.legal-prose ul,
+.legal-prose ol {
+  padding-left: 1.25rem;
+}
+
+.legal-prose ul {
+  list-style: disc;
+}
+
+.legal-prose ol {
+  list-style: decimal;
+}
+
+.legal-prose li + li {
+  margin-top: 0.4rem;
+}
+
+.legal-prose a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal-prose table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.legal-prose th,
+.legal-prose td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal-prose th {
+  background: var(--surface);
+  font-weight: 700;
+}
+
+/* Campos del formulario de PQR. */
+.pqr-field {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--background);
+  padding: 0.6rem 0.85rem;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.pqr-field:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* Decorative ----------------------------------------------------------- */
 .heading-mark {
   color: var(--gold);

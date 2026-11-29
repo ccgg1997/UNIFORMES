@@ -132,37 +132,75 @@ function HeroArtwork() {
         />
       </svg>
 
-      {/* La fuente conserva sus 1448px de ancho para verse nítida incluso en
-          pantallas 2x; el contenedor replica su proporción y evita recortes. */}
+      {/* Fotos reales de las prendas, no estudiantes: la imagen anterior
+          (generada con IA) mostraba parches de otra marca ("royal-par") y no
+          el uniforme que se vende (Ley 1480, art. 50, lit. b). Cada colegio
+          tiene dos prendas, y la etiqueta de arriba apunta a su grupo. */}
       <div className="relative aspect-[4/3] w-full">
-        <Image
-          src="/images/hero/estudiantes-hero2.png"
-          alt="Estudiantes con uniformes de Colegios Arquidiocesanos y Comfandi"
-          fill
-          priority
-          quality={90}
-          sizes="(max-width: 1024px) 100vw, 1120px"
-          className="object-contain object-bottom"
-        />
+        {HERO_CARDS.map((card) => (
+          <div
+            key={card.src}
+            className={`absolute aspect-[4/5] overflow-hidden rounded-2xl border-[5px] border-white bg-white shadow-[0_18px_40px_rgba(7,28,58,0.16)] ${card.className}`}
+          >
+            <Image
+              src={card.src}
+              alt={card.alt}
+              fill
+              priority={card.priority}
+              sizes="(max-width: 640px) 34vw, 200px"
+              className="object-cover"
+            />
+          </div>
+        ))}
       </div>
 
-      {/* the tails aim at each school's kids: Arquidiocesanos on the left of the
-          group, Comfandi (white polo + royal blue) in the middle-right */}
+      {/* the tails aim at each school's group: Arquidiocesanos on the left,
+          Comfandi on the right */}
       <SchoolTag
-        className="left-0 top-0 bg-primary"
+        className="left-0 top-0 bg-primary text-white"
         tailClassName="left-20 bg-primary"
         name="Arquidiocesanos"
-        tagline="Así luce puesto"
+        tagline="Diario y educación física"
       />
+      {/* Tinta sobre cian: el blanco sobre #2ea7de daba 2,7:1 y Lighthouse
+          lo marcaba en color-contrast; la tinta da 6,2:1. */}
       <SchoolTag
-        className="right-0 top-0 bg-cyan"
-        tailClassName="left-4 bg-cyan"
+        className="right-0 top-0 bg-cyan text-ink"
+        tailClassName="right-10 bg-cyan"
         name="Comfandi"
-        tagline="Comodidad para cada día"
+        tagline="Camibuso y sudadera"
       />
     </div>
   );
 }
+
+/** Dos prendas por colegio, en abanico. La primera es la imagen LCP. */
+const HERO_CARDS = [
+  {
+    src: "/images/productos/arqui-jardinera.webp",
+    alt: "Jardinera a cuadros del uniforme diario de los Colegios Arquidiocesanos",
+    className: "left-[2%] top-[6%] w-[33%] -rotate-6",
+    priority: true,
+  },
+  {
+    src: "/images/productos/arqui-guayabera-gruesa.webp",
+    alt: "Guayabera blanca del uniforme diario de los Colegios Arquidiocesanos",
+    className: "left-[24%] top-[30%] w-[30%] rotate-3",
+    priority: false,
+  },
+  {
+    src: "/images/productos/comfandi-camibuso.webp",
+    alt: "Camibuso blanco tipo polo del uniforme de Comfandi",
+    className: "right-[20%] top-[4%] w-[31%] rotate-6",
+    priority: false,
+  },
+  {
+    src: "/images/productos/comfandi-sudadera.webp",
+    alt: "Sudadera azul rey del uniforme de Comfandi",
+    className: "right-[1%] top-[30%] w-[30%] -rotate-3",
+    priority: false,
+  },
+];
 
 function SchoolTag({
   className,
@@ -178,14 +216,12 @@ function SchoolTag({
   return (
     <div
       aria-hidden="true"
-      className={`absolute z-10 rounded-xl px-3.5 py-2 text-white shadow-[0_10px_24px_rgba(7,28,58,0.14)] sm:px-4 sm:py-2.5 ${className}`}
+      className={`absolute z-10 rounded-xl px-3.5 py-2 shadow-[0_10px_24px_rgba(7,28,58,0.14)] sm:px-4 sm:py-2.5 ${className}`}
     >
-      <p className="text-[11px] font-bold uppercase tracking-[0.04em] sm:text-[13px]">
+      <p className="text-[12px] font-bold uppercase tracking-[0.04em] sm:text-[13px]">
         {name}
       </p>
-      <p className="text-[10px] leading-tight text-white/90 sm:text-xs">
-        {tagline}
-      </p>
+      <p className="text-[12px] leading-tight sm:text-xs">{tagline}</p>
       <span
         className={`absolute -bottom-1.5 size-3 rotate-45 rounded-[2px] ${tailClassName}`}
       />

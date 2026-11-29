@@ -6,6 +6,8 @@ export type School = {
   name: string;
   tagline: string;
   image: string;
+  /** Texto alternativo: describe la prenda real de la foto. */
+  imageAlt: string;
 };
 
 export type ProductVariant = {

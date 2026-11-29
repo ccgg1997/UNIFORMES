@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-08-29T17:34:40.114Z",
+  "updatedAt": "2026-11-29T17:11:29.054Z",
   "products": [
     {
       "odooName": "BLUSA DIARIO NIÑA (DEBAJO)",
@@ -8,7 +8,7 @@
           "odooId": 27,
           "size": "S",
           "price": 34000,
-          "stock": 15
+          "stock": 13
         },
         {
           "odooId": 28,
@@ -20,13 +20,13 @@
           "odooId": 29,
           "size": "L",
           "price": 34000,
-          "stock": 28
+          "stock": 23
         },
         {
           "odooId": 30,
           "size": "XL",
           "price": 34000,
-          "stock": 24
+          "stock": 29
         },
         {
           "odooId": 31,
@@ -38,25 +38,25 @@
           "odooId": 32,
           "size": "8",
           "price": 28000,
-          "stock": 21
+          "stock": 20
         },
         {
           "odooId": 35,
           "size": "10",
           "price": 28000,
-          "stock": 15
+          "stock": 14
         },
         {
           "odooId": 33,
           "size": "12",
           "price": 28000,
-          "stock": 14
+          "stock": 11
         },
         {
           "odooId": 36,
           "size": "14",
           "price": 28000,
-          "stock": 6
+          "stock": 5
         },
         {
           "odooId": 34,
@@ -67,108 +67,43 @@
       ]
     },
     {
-      "odooName": "CAMIBUSO COMFANDI",
-      "sizes": [
-        {
-          "odooId": 117,
-          "size": "S",
-          "price": 36000,
-          "stock": 3
-        },
-        {
-          "odooId": 118,
-          "size": "M",
-          "price": 36000,
-          "stock": 3
-        },
-        {
-          "odooId": 119,
-          "size": "L",
-          "price": 36000,
-          "stock": 3
-        },
-        {
-          "odooId": 120,
-          "size": "XL",
-          "price": 36000,
-          "stock": 2
-        },
-        {
-          "odooId": 121,
-          "size": "6",
-          "price": 32000,
-          "stock": 10
-        },
-        {
-          "odooId": 122,
-          "size": "8",
-          "price": 32000,
-          "stock": 11
-        },
-        {
-          "odooId": 123,
-          "size": "10",
-          "price": 32000,
-          "stock": 6
-        },
-        {
-          "odooId": 124,
-          "size": "12",
-          "price": 32000,
-          "stock": 5
-        },
-        {
-          "odooId": 125,
-          "size": "14",
-          "price": 32000,
-          "stock": 5
-        },
-        {
-          "odooId": 126,
-          "size": "16",
-          "price": 32000,
-          "stock": 2
-        }
-      ]
-    },
-    {
       "odooName": "CAMISA UNISEX ED. FISICA",
       "sizes": [
         {
           "odooId": 37,
           "size": "S",
           "price": 38000,
-          "stock": 4
+          "stock": 1
         },
         {
           "odooId": 38,
           "size": "M",
           "price": 38000,
-          "stock": 14
+          "stock": 12
         },
         {
           "odooId": 39,
           "size": "L",
           "price": 38000,
-          "stock": 22
+          "stock": 21
         },
         {
           "odooId": 40,
           "size": "XL",
           "price": 38000,
-          "stock": 23
+          "stock": 21
         },
         {
           "odooId": 41,
           "size": "6",
           "price": 36000,
-          "stock": 8
+          "stock": 7
         },
         {
           "odooId": 42,
           "size": "8",
           "price": 36000,
-          "stock": 16
+          "stock": 13
         },
         {
           "odooId": 45,
@@ -180,84 +115,19 @@
           "odooId": 43,
           "size": "12",
           "price": 36000,
-          "stock": 10
+          "stock": 6
         },
         {
           "odooId": 46,
           "size": "14",
           "price": 36000,
-          "stock": 1
+          "stock": 6
         },
         {
           "odooId": 44,
           "size": "16",
           "price": 36000,
-          "stock": -1
-        }
-      ]
-    },
-    {
-      "odooName": "GUAYABERA NIÑO GRUESA",
-      "sizes": [
-        {
-          "odooId": 92,
-          "size": "S",
-          "price": 44000,
-          "stock": 0
-        },
-        {
-          "odooId": 93,
-          "size": "M",
-          "price": 44000,
-          "stock": 7
-        },
-        {
-          "odooId": 94,
-          "size": "L",
-          "price": 44000,
-          "stock": 16
-        },
-        {
-          "odooId": 95,
-          "size": "XL",
-          "price": 44000,
-          "stock": 10
-        },
-        {
-          "odooId": 96,
-          "size": "6",
-          "price": 42000,
-          "stock": 10
-        },
-        {
-          "odooId": 97,
-          "size": "8",
-          "price": 42000,
-          "stock": 13
-        },
-        {
-          "odooId": 100,
-          "size": "10",
-          "price": 42000,
-          "stock": 7
-        },
-        {
-          "odooId": 98,
-          "size": "12",
-          "price": 42000,
-          "stock": 11
-        },
-        {
-          "odooId": 101,
-          "size": "14",
-          "price": 42000,
           "stock": 5
-        },
-        {
-          "odooId": 99,
-          "size": "16",
-          "price": 42000,
-          "stock": 7
         }
       ]
     },
@@ -274,7 +144,7 @@
           "odooId": 48,
           "size": "M",
           "price": 38000,
-          "stock": 3
+          "stock": 1
         },
         {
           "odooId": 49,
@@ -304,7 +174,7 @@
           "odooId": 55,
           "size": "10",
           "price": 35000,
-          "stock": 4
+          "stock": 3
         },
         {
           "odooId": 53,
@@ -316,13 +186,13 @@
           "odooId": 56,
           "size": "14",
           "price": 35000,
-          "stock": 5
+          "stock": 3
         },
         {
           "odooId": 54,
           "size": "16",
           "price": 35000,
-          "stock": 1
+          "stock": 0
         }
       ]
     },
@@ -333,7 +203,7 @@
           "odooId": 57,
           "size": "S",
           "price": 72000,
-          "stock": 8
+          "stock": 7
         },
         {
           "odooId": 58,
@@ -351,13 +221,13 @@
           "odooId": 60,
           "size": "XL",
           "price": 77000,
-          "stock": 3
+          "stock": 4
         },
         {
           "odooId": 87,
           "size": "2XL",
           "price": 77000,
-          "stock": 6
+          "stock": 5
         },
         {
           "odooId": 61,
@@ -381,47 +251,19 @@
           "odooId": 63,
           "size": "12",
           "price": 69000,
-          "stock": 7
+          "stock": 6
         },
         {
           "odooId": 66,
           "size": "14",
           "price": 69000,
-          "stock": 0
+          "stock": 6
         },
         {
           "odooId": 64,
           "size": "16",
           "price": 69000,
-          "stock": 0
-        }
-      ]
-    },
-    {
-      "odooName": "LOGO COLEGIO ARQUI",
-      "sizes": [
-        {
-          "odooId": 127,
-          "size": "COMPARTIR",
-          "price": 7000,
-          "stock": 31
-        },
-        {
-          "odooId": 128,
-          "size": "LLANO VERDE",
-          "price": 7000,
-          "stock": 15
-        }
-      ]
-    },
-    {
-      "odooName": "MEDIAS",
-      "sizes": [
-        {
-          "odooId": 103,
-          "size": "",
-          "price": 5000,
-          "stock": 0
+          "stock": 5
         }
       ]
     },
@@ -438,61 +280,202 @@
           "odooId": 67,
           "size": "6",
           "price": 67000,
-          "stock": 12
+          "stock": 11
         },
         {
           "odooId": 68,
           "size": "8",
           "price": 67000,
-          "stock": 4
+          "stock": 3
         },
         {
           "odooId": 74,
           "size": "10",
           "price": 67000,
-          "stock": 7
+          "stock": 5
         },
         {
           "odooId": 69,
           "size": "12",
           "price": 67000,
-          "stock": 0
+          "stock": 3
         },
         {
           "odooId": 75,
           "size": "14",
           "price": 67000,
-          "stock": 1
+          "stock": 7
         },
         {
           "odooId": 70,
           "size": "16",
           "price": 67000,
-          "stock": 3
+          "stock": 10
         },
         {
           "odooId": 71,
           "size": "28",
           "price": 69000,
-          "stock": 0
+          "stock": 6
         },
         {
           "odooId": 72,
           "size": "30",
           "price": 69000,
-          "stock": 4
+          "stock": 3
         },
         {
           "odooId": 73,
           "size": "32",
           "price": 69000,
-          "stock": 3
+          "stock": 0
         },
         {
           "odooId": 76,
           "size": "34",
           "price": 69000,
+          "stock": 8
+        }
+      ]
+    },
+    {
+      "odooName": "SUDADERA ED. FISICA ARQUIDIOCESANOS",
+      "sizes": [
+        {
+          "odooId": 88,
+          "size": "S",
+          "price": 47000,
+          "stock": 2
+        },
+        {
+          "odooId": 89,
+          "size": "M",
+          "price": 47000,
           "stock": 7
+        },
+        {
+          "odooId": 90,
+          "size": "L",
+          "price": 47000,
+          "stock": 14
+        },
+        {
+          "odooId": 91,
+          "size": "XL",
+          "price": 47000,
+          "stock": 17
+        },
+        {
+          "odooId": 77,
+          "size": "6",
+          "price": 43000,
+          "stock": 10
+        },
+        {
+          "odooId": 78,
+          "size": "8",
+          "price": 43000,
+          "stock": 10
+        },
+        {
+          "odooId": 84,
+          "size": "10",
+          "price": 43000,
+          "stock": 11
+        },
+        {
+          "odooId": 79,
+          "size": "12",
+          "price": 43000,
+          "stock": 10
+        },
+        {
+          "odooId": 85,
+          "size": "14",
+          "price": 43000,
+          "stock": 8
+        },
+        {
+          "odooId": 80,
+          "size": "16",
+          "price": 43000,
+          "stock": 9
+        }
+      ]
+    },
+    {
+      "odooName": "GUAYABERA NIÑO GRUESA",
+      "sizes": [
+        {
+          "odooId": 92,
+          "size": "S",
+          "price": 44000,
+          "stock": 28
+        },
+        {
+          "odooId": 93,
+          "size": "M",
+          "price": 44000,
+          "stock": 23
+        },
+        {
+          "odooId": 94,
+          "size": "L",
+          "price": 44000,
+          "stock": 33
+        },
+        {
+          "odooId": 95,
+          "size": "XL",
+          "price": 44000,
+          "stock": 15
+        },
+        {
+          "odooId": 96,
+          "size": "6",
+          "price": 42000,
+          "stock": 39
+        },
+        {
+          "odooId": 97,
+          "size": "8",
+          "price": 42000,
+          "stock": 41
+        },
+        {
+          "odooId": 100,
+          "size": "10",
+          "price": 42000,
+          "stock": 25
+        },
+        {
+          "odooId": 98,
+          "size": "12",
+          "price": 42000,
+          "stock": 41
+        },
+        {
+          "odooId": 101,
+          "size": "14",
+          "price": 42000,
+          "stock": 28
+        },
+        {
+          "odooId": 99,
+          "size": "16",
+          "price": 42000,
+          "stock": 36
+        }
+      ]
+    },
+    {
+      "odooName": "MEDIAS",
+      "sizes": [
+        {
+          "odooId": 103,
+          "size": "",
+          "price": 5000,
+          "stock": 0
         }
       ]
     },
@@ -527,7 +510,7 @@
           "odooId": 106,
           "size": "6",
           "price": 49000,
-          "stock": 7
+          "stock": 6
         },
         {
           "odooId": 107,
@@ -545,7 +528,7 @@
           "odooId": 109,
           "size": "12",
           "price": 49000,
-          "stock": 5
+          "stock": 4
         },
         {
           "odooId": 110,
@@ -562,67 +545,90 @@
       ]
     },
     {
-      "odooName": "SUDADERA ED. FISICA ARQUIDIOCESANOS",
+      "odooName": "CAMIBUSO COMFANDI",
       "sizes": [
         {
-          "odooId": 88,
+          "odooId": 117,
           "size": "S",
-          "price": 47000,
+          "price": 36000,
+          "stock": 3
+        },
+        {
+          "odooId": 118,
+          "size": "M",
+          "price": 36000,
+          "stock": 3
+        },
+        {
+          "odooId": 119,
+          "size": "L",
+          "price": 36000,
+          "stock": 3
+        },
+        {
+          "odooId": 120,
+          "size": "XL",
+          "price": 36000,
+          "stock": 3
+        },
+        {
+          "odooId": 121,
+          "size": "6",
+          "price": 32000,
+          "stock": 10
+        },
+        {
+          "odooId": 122,
+          "size": "8",
+          "price": 32000,
+          "stock": 7
+        },
+        {
+          "odooId": 123,
+          "size": "10",
+          "price": 32000,
           "stock": 5
         },
         {
-          "odooId": 89,
-          "size": "M",
-          "price": 47000,
-          "stock": 8
+          "odooId": 124,
+          "size": "12",
+          "price": 32000,
+          "stock": 5
         },
         {
-          "odooId": 90,
-          "size": "L",
-          "price": 47000,
+          "odooId": 125,
+          "size": "14",
+          "price": 32000,
+          "stock": 3
+        },
+        {
+          "odooId": 126,
+          "size": "16",
+          "price": 32000,
+          "stock": 3
+        }
+      ]
+    },
+    {
+      "odooName": "LOGO COLEGIO ARQUIDIOCESANO",
+      "sizes": [
+        {
+          "odooId": 127,
+          "size": "COMPARTIR",
+          "price": 7000,
+          "stock": 24
+        },
+        {
+          "odooId": 128,
+          "size": "LLANO VERDE",
+          "price": 7000,
           "stock": 15
         },
         {
-          "odooId": 91,
-          "size": "XL",
-          "price": 47000,
-          "stock": 20
-        },
-        {
-          "odooId": 77,
-          "size": "6",
-          "price": 43000,
-          "stock": 0
-        },
-        {
-          "odooId": 78,
-          "size": "8",
-          "price": 43000,
-          "stock": 11
-        },
-        {
-          "odooId": 84,
-          "size": "10",
-          "price": 43000,
-          "stock": 12
-        },
-        {
-          "odooId": 79,
-          "size": "12",
-          "price": 43000,
-          "stock": 11
-        },
-        {
-          "odooId": 85,
-          "size": "14",
-          "price": 43000,
-          "stock": 11
-        },
-        {
-          "odooId": 80,
-          "size": "16",
-          "price": 43000,
-          "stock": -1
+          "odooId": 129,
+          "size": "S. HUNGRIA",
+          "price": 7000,
+          "stock": 13
         }
       ]
     }

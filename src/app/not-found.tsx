@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { PRODUCTS_PATH } from "@/lib/routes";
+
+// Next agrega <meta name="robots" content="noindex"> a las respuestas 404;
+// `robots: null` evita heredar además el "index, follow" del layout.
+export const metadata: Metadata = { title: "Página no encontrada", robots: null };
 
 export default function NotFound() {
   return (

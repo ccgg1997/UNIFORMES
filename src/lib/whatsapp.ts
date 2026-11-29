@@ -5,6 +5,8 @@ import {
   schools,
   whatsappPhone,
 } from "@/data/products";
+import { LEGAL_PATHS } from "@/lib/legal";
+import { SITE_URL } from "@/lib/site";
 import type { Cart, OrderContext, OrderLine } from "@/types/cart";
 import type { Product, ProductVariant, SchoolId } from "@/types/product";
 
@@ -33,12 +35,21 @@ function link(message: string) {
  */
 const joinLines = (lines: string[]) => lines.join("\n");
 
+/**
+ * Prueba de la autorización de datos (Ley 1581, art. 9): al enviar el mensaje
+ * el cliente autoriza el tratamiento y la constancia queda en el chat. La SIC
+ * ha dicho que solo leer un aviso no equivale a autorizar.
+ */
+const AUTORIZACION = `Autorizo el tratamiento de mis datos personales: ${SITE_URL.replace(/^https?:\/\//, "")}${LEGAL_PATHS.privacy}`;
+
 /** Header / hero: consulta suelta, sin prenda. */
 export function generalWhatsAppUrl() {
   return link(
     joinLines([
       "Hola Manantial de Moda 👋",
       "Quisiera información sobre sus uniformes escolares.",
+      "",
+      AUTORIZACION,
     ]),
   );
 }
@@ -231,6 +242,8 @@ export function buildOrderMessage(
         : `Precios tomados del catálogo web, actualizado el ${fecha}.`,
     );
   }
+
+  out.push("", AUTORIZACION);
 
   return joinLines(out);
 }

@@ -1,36 +1,40 @@
 import type { Metadata } from "next";
 
-import { ProductsCatalog, type CatalogFilter } from "@/components/products-catalog";
-import { schools } from "@/data/products";
+import { JsonLd } from "@/components/json-ld";
+import { ProductsCatalog } from "@/components/products-catalog";
 import { getCatalog } from "@/lib/catalog";
-import { PRODUCTS_PATH, SCHOOL_PARAM } from "@/lib/routes";
+import { PRODUCTS_PATH } from "@/lib/routes";
+import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 
-export const metadata: Metadata = {
-  // Distinto del título del inicio y del H1 de esta página ("Encuentra tu uniforme").
-  title: "Catálogo de uniformes Arquidiocesanos y Comfandi",
+export const metadata: Metadata = pageMetadata({
+  title: "Catálogo de uniformes escolares",
   description:
-    "Catálogo completo de prendas del uniforme diario y de educación física para Colegios Arquidiocesanos y Comfandi en Cali. Filtra por colegio, revisa tallas y precios, y pide por WhatsApp.",
-  // Las variantes ?colegio= canonicalizan aquí para no duplicar contenido.
-  alternates: { canonical: PRODUCTS_PATH },
-};
+    "Uniforme diario y de educación física de Colegios Arquidiocesanos y Comfandi en Cali: tallas, precios y existencias. Pide por WhatsApp.",
+  path: PRODUCTS_PATH,
+});
 
-/** ?colegio=comfandi comes from the school cards in Inicio; anything else is "todos". */
-function parseSchool(value: string | string[] | undefined): CatalogFilter {
-  const id = Array.isArray(value) ? value[0] : value;
-  return schools.some((school) => school.id === id)
-    ? (id as CatalogFilter)
-    : "todos";
-}
-
-export default async function ProductosPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-}) {
-  const filter = parseSchool((await searchParams)[SCHOOL_PARAM]);
+/**
+ * Página estática (ISR): no lee searchParams. El filtro por colegio vive en
+ * /productos/[colegio]; las URLs viejas ?colegio= se redirigen allí.
+ */
+export default async function ProductosPage() {
   const products = await getCatalog();
 
-  // key: arriving with a different school must reset the grid, not keep the
-  // filter the previous visit left in state.
-  return <ProductsCatalog key={filter} products={products} initialFilter={filter} />;
+  return (
+    <>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Inicio", path: "/" },
+          { name: "Catálogo", path: PRODUCTS_PATH },
+        ])}
+      />
+      <ProductsCatalog
+        products={products}
+        activeFilter="todos"
+        heading="Catálogo de uniformes escolares"
+        intro="Selecciona tu colegio y encuentra las prendas del uniforme diario y de educación física disponibles."
+      />
+    </>
+  );
 }

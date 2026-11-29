@@ -95,7 +95,7 @@ export function InfoSection() {
         <div className="mt-4 overflow-x-auto rounded-2xl border border-card-border">
           <table className="w-full min-w-[520px] border-collapse text-left text-sm">
             <thead>
-              <tr className="bg-surface-blue text-[11px] font-bold uppercase tracking-[0.06em] text-muted">
+              <tr className="bg-surface-blue text-[12px] font-bold uppercase tracking-[0.06em] text-muted">
                 <th scope="col" className="px-4 py-3 sm:px-5">
                   Colegio
                 </th>

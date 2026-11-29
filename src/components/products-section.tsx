@@ -206,7 +206,7 @@ function CarouselArrow({
       disabled={disabled}
       aria-label={isNext ? "Ver más prendas" : "Ver prendas anteriores"}
       className={`absolute top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full border border-card-border bg-background text-primary shadow-[0_6px_18px_rgba(7,28,58,0.12)] transition-opacity hover:border-primary/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-0 ${
-        isNext ? "right-0 translate-x-1/2" : "left-0 -translate-x-1/2"
+        isNext ? "right-1 sm:right-0 sm:translate-x-1/2" : "left-1 sm:left-0 sm:-translate-x-1/2"
       }`}
     >
       <svg

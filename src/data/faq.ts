@@ -36,8 +36,18 @@ export const faqItems: FaqItem[] = [
       "Estamos en Cali, en la Calle 89 # 24J-54, barrio Compartir. También puedes hacer todo el pedido por WhatsApp sin visitar la tienda.",
   },
   {
+    // Antes decía "se sincronizan todos los días": dejó de ser cierto cuando
+    // cayó el MCP de inventario (2-nov-2026) y Google lo repetía en su
+    // resumen con IA. Afirmar algo que no se cumple es publicidad engañosa
+    // (Ley 1480, arts. 29-30): solo se promete lo que el sitio garantiza.
     question: "¿Los precios y tallas del catálogo están actualizados?",
     answer:
-      "Sí. Los precios, las tallas y las existencias que ves en el catálogo se sincronizan todos los días con el inventario de la tienda.",
+      "Los precios, las tallas y las existencias salen del inventario de la tienda. Antes de que pagues, te confirmamos por WhatsApp el precio y la disponibilidad de cada prenda, y ese es el precio que respetamos.",
+  },
+  {
+    question: "¿Puedo cambiar una prenda o devolverla?",
+    answer:
+      "Sí. Si compraste a distancia tienes 5 días hábiles desde la entrega para retractarte, y todas las prendas tienen garantía legal por defectos de fabricación. Revisa las condiciones en Términos y condiciones, cambios y garantías.",
+    link: { href: "/terminos-y-condiciones#cambios", label: "Ver cambios y garantías" },
   },
 ];

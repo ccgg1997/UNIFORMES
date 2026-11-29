@@ -18,13 +18,13 @@ export async function GET(request: Request) {
   try {
     const inventory = await refreshInventory();
 
-    revalidatePath("/");
-    revalidatePath("/productos");
-    revalidatePath("/inventario");
+    // El layout lee el catálogo (carrito), así que se regenera todo el sitio:
+    // inicio, /productos, /productos/[colegio], /inventario y páginas legales.
+    revalidatePath("/", "layout");
 
     return Response.json({
       ok: true,
-      source: "mcp",
+      source: process.env.ODOO_URL ? "odoo" : "mcp",
       updatedAt: inventory.updatedAt,
       products: inventory.products.length,
       variants: inventory.received,
