@@ -25,12 +25,15 @@ metadatos de presentación locales.
 
 Fuentes, en orden de prioridad (`src/lib/inventory.ts`):
 
-1. **Odoo directo** por JSON-RPC, si existen `ODOO_URL`, `ODOO_DB`,
+1. **Webhook de n8n** `https://n8n.gmlshd.easypanel.host/webhook/inventario-uniformes`
+   (por defecto, sin variables): un flujo relee Odoo cada 15 minutos y publica
+   el mismo dato que usa el bot de WhatsApp. `INVENTORY_URL` lo sobrescribe.
+2. **Odoo directo** por JSON-RPC, si existen `ODOO_URL`, `ODOO_DB`,
    `ODOO_LOGIN` y `ODOO_API_KEY`. La API key debe ser de un usuario de solo
    lectura (Odoo → Preferencias → Seguridad de la cuenta → Nueva clave API).
-2. **MCP de n8n** (`ODOO_MCP_URL`, herramienta `verificar_inventario`). El
+3. **MCP de n8n** (`ODOO_MCP_URL`, herramienta `verificar_inventario`). El
    servidor de `rqb86j` dejó de responder el 2 de noviembre de 2026.
-3. **Respaldo commiteado** `src/data/inventory.json`, nunca un precio fijo
+4. **Respaldo commiteado** `src/data/inventory.json`, nunca un precio fijo
    manual. Se regeneró el 29 de noviembre de 2026 con los datos de Odoo.
 
 Reglas que evitan que una fuente caída vuelva lento el sitio:
@@ -39,7 +42,7 @@ Reglas que evitan que una fuente caída vuelva lento el sitio:
   10 minutos y se sirve el respaldo de inmediato. Antes, cada visita a
   `/productos` esperaba ~11 s y PageSpeed Insights abortaba con
   `net::ERR_TIMED_OUT`.
-- Todas las páginas son estáticas (ISR de 1 día). El filtro por colegio vive en
+- Todas las páginas son estáticas y se regeneran cada 15 minutos (ISR). El filtro por colegio vive en
   `/productos/[colegio]`; las URLs viejas `/productos?colegio=…` redirigen
   con 308 (`next.config.ts`).
 - Vercel llama `/api/revalidar-inventario` a las `05:00 UTC` (medianoche en

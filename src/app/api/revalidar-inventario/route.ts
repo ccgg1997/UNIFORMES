@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 
     return Response.json({
       ok: true,
-      source: process.env.ODOO_URL ? "odoo" : "mcp",
+      source: inventory.source,
       updatedAt: inventory.updatedAt,
       products: inventory.products.length,
       variants: inventory.received,

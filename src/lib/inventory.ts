@@ -8,7 +8,18 @@ import type { ProductVariant } from "@/types/product";
 export const INVENTORY_TAG = "inventario";
 
 const TOOL = "verificar_inventario";
-const UN_DIA = 86400;
+
+/**
+ * Fuente única de inventario (pedido de Cristian Camilo, 29-nov-2026): un
+ * flujo de n8n lee Odoo cada 15 minutos y lo publica aquí, el mismo dato que
+ * usa el bot de WhatsApp. Responde el arreglo de verificar_inventario en JSON
+ * plano. INVENTORY_URL lo sobrescribe; "off" lo desactiva.
+ */
+const DEFAULT_INVENTORY_URL =
+  "https://n8n.gmlshd.easypanel.host/webhook/inventario-uniformes";
+
+/** Cada cuánto se vuelve a leer el inventario (y se regeneran las páginas). */
+const QUINCE_MINUTOS = 900;
 
 /**
  * Cuánto se espera a la fuente de inventario antes de darla por caída. Antes
@@ -81,6 +92,8 @@ export type Inventory = {
   excluded: string[];
   /** Productos del último respaldo completo que no llegaron en la consulta. */
   missing: string[];
+  /** Fuente que respondió: "webhook", "odoo", "mcp" o "respaldo". */
+  source?: string;
 };
 
 type OdooVariant = {
@@ -241,18 +254,55 @@ async function fetchVariantsFromMcp(url: string): Promise<OdooVariant[]> {
   return parseVariants(JSON.parse(content.text));
 }
 
+type SourceResult = { variants: OdooVariant[]; updatedAt?: string };
+
 /**
- * Fuente activa: Odoo directo si están sus cuatro variables; si no, el MCP de
- * n8n. Sin ninguna, el sitio vive del respaldo commiteado.
+ * Webhook de n8n con el inventario ya leído de Odoo. La cabecera
+ * X-Inventario-Actualizado trae la hora de la última lectura buena.
  */
-function configuredSource(): (() => Promise<OdooVariant[]>) | null {
+async function fetchFromWebhook(url: string): Promise<SourceResult> {
+  const res = await fetch(url, {
+    headers: { accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`Webhook de inventario HTTP ${res.status}`);
+  const variants = parseVariants(await res.json());
+  const stamp = res.headers.get("x-inventario-actualizado");
+  const updatedAt =
+    stamp && !Number.isNaN(Date.parse(stamp))
+      ? new Date(stamp).toISOString()
+      : undefined;
+  return { variants, updatedAt };
+}
+
+/**
+ * Fuentes en orden: el webhook de n8n (por defecto), Odoo directo si están
+ * sus cuatro variables y el MCP de n8n. Si todas fallan, el sitio vive del
+ * respaldo commiteado.
+ */
+function configuredSources(): { name: string; load: () => Promise<SourceResult> }[] {
   const { ODOO_URL, ODOO_DB, ODOO_LOGIN, ODOO_API_KEY, ODOO_MCP_URL } =
     process.env;
-  if (ODOO_URL && ODOO_DB && ODOO_LOGIN && ODOO_API_KEY) {
-    return fetchVariantsFromOdoo;
+  const webhook = process.env.INVENTORY_URL?.trim() || DEFAULT_INVENTORY_URL;
+  const sources: { name: string; load: () => Promise<SourceResult> }[] = [];
+
+  if (webhook !== "off") {
+    sources.push({ name: "webhook", load: () => fetchFromWebhook(webhook) });
   }
-  if (ODOO_MCP_URL) return () => fetchVariantsFromMcp(ODOO_MCP_URL);
-  return null;
+  if (ODOO_URL && ODOO_DB && ODOO_LOGIN && ODOO_API_KEY) {
+    sources.push({
+      name: "odoo",
+      load: async () => ({ variants: await fetchVariantsFromOdoo() }),
+    });
+  }
+  if (ODOO_MCP_URL) {
+    sources.push({
+      name: "mcp",
+      load: async () => ({ variants: await fetchVariantsFromMcp(ODOO_MCP_URL) }),
+    });
+  }
+  return sources;
 }
 
 /** Letras primero en su orden natural, luego numéricas ascendente, y al final
@@ -318,40 +368,52 @@ function missingExpectedNames(variants: OdooVariant[]) {
 }
 
 async function fetchInventory({ force = false } = {}): Promise<Inventory> {
-  const fetchVariants = configuredSource();
-  if (!fetchVariants) {
+  const sources = configuredSources();
+  if (!sources.length) {
     throw new Error(
-      "Sin fuente de inventario: define ODOO_URL, ODOO_DB, ODOO_LOGIN y ODOO_API_KEY (o ODOO_MCP_URL)",
+      "Sin fuente de inventario: INVENTORY_URL está en off y no hay ODOO_URL… ni ODOO_MCP_URL",
     );
   }
   if (!force && Date.now() - lastFailureAt < FAILURE_COOLDOWN_MS) {
     throw new Error("La fuente de inventario falló hace poco; se usa el respaldo");
   }
 
-  let variants: OdooVariant[];
-  try {
-    variants = await fetchVariants();
-  } catch (error) {
-    lastFailureAt = Date.now();
-    throw error;
-  }
-  lastFailureAt = 0;
+  // La primera fuente que responda completa gana; una respuesta incompleta
+  // cuenta como fallo y se prueba la siguiente.
+  const errors: string[] = [];
+  let incomplete: IncompleteInventoryError | null = null;
+  for (const source of sources) {
+    try {
+      const { variants, updatedAt } = await source.load();
+      const excluded = excludedNames(variants);
+      const missing = missingExpectedNames(variants);
+      if (!variants.length || missing.length) {
+        incomplete = new IncompleteInventoryError(variants.length, excluded, missing);
+        errors.push(`${source.name}: ${incomplete.message}`);
+        continue;
+      }
 
-  const excluded = excludedNames(variants);
-  const missing = missingExpectedNames(variants);
-  if (!variants.length || missing.length) {
-    throw new IncompleteInventoryError(variants.length, excluded, missing);
+      lastFailureAt = 0;
+      return {
+        updatedAt: updatedAt ?? new Date().toISOString(),
+        products: groupVariants(variants),
+        stale: false,
+        received: variants.length,
+        truncated: false,
+        excluded,
+        missing: [],
+        source: source.name,
+      };
+    } catch (error) {
+      errors.push(
+        `${source.name}: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
-  return {
-    updatedAt: new Date().toISOString(),
-    products: groupVariants(variants),
-    stale: false,
-    received: variants.length,
-    truncated: false,
-    excluded,
-    missing: [],
-  };
+  lastFailureAt = Date.now();
+  if (incomplete) throw incomplete;
+  throw new Error(`Ninguna fuente de inventario respondió (${errors.join("; ")})`);
 }
 
 let preparedInventory: Inventory | null = null;
@@ -362,9 +424,11 @@ async function loadInventoryForCache() {
   return prepared ?? fetchInventory();
 }
 
+// 15 minutos: el mismo ritmo con el que n8n relee Odoo. Las páginas que
+// leen el catálogo heredan este periodo de regeneración (ISR).
 const cached = unstable_cache(loadInventoryForCache, ["odoo-inventario"], {
   tags: [INVENTORY_TAG],
-  revalidate: UN_DIA,
+  revalidate: QUINCE_MINUTOS,
 });
 
 /**
@@ -415,6 +479,7 @@ export async function getInventory(): Promise<Inventory> {
       truncated: Boolean(incomplete),
       excluded: incomplete?.excluded ?? excludedNames(variants),
       missing: incomplete?.missing ?? [],
+      source: "respaldo",
     };
   }
 }

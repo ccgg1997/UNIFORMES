@@ -8,7 +8,9 @@
  *   1. --from-file: lista de variantes exportada de Odoo
  *      ([{ id, display_name, lst_price, qty_available }]).
  *   2. Odoo directo: ODOO_URL, ODOO_DB, ODOO_LOGIN y ODOO_API_KEY.
- *   3. El MCP de n8n: ODOO_MCP_URL (ver .env.local).
+ *   3. El webhook de n8n que relee Odoo cada 15 min (INVENTORY_URL o el de
+ *      gmlshd por defecto), si no hay ODOO_MCP_URL.
+ *   4. El MCP de n8n: ODOO_MCP_URL (ver .env.local).
  */
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -30,11 +32,25 @@ const ODOO = {
   apiKey: process.env.ODOO_API_KEY,
 };
 const ODOO_DIRECT = Boolean(ODOO.url && ODOO.db && ODOO.login && ODOO.apiKey);
-if (!FROM_FILE && !ODOO_DIRECT && !URL_MCP) {
+const URL_WEBHOOK =
+  process.env.INVENTORY_URL?.trim() ||
+  "https://n8n.gmlshd.easypanel.host/webhook/inventario-uniformes";
+const USE_WEBHOOK = !FROM_FILE && !ODOO_DIRECT && !URL_MCP && URL_WEBHOOK !== "off";
+if (!FROM_FILE && !ODOO_DIRECT && !URL_MCP && !USE_WEBHOOK) {
   console.error(
-    "Sin fuente: usa --from-file, o define ODOO_URL, ODOO_DB, ODOO_LOGIN y ODOO_API_KEY, o ODOO_MCP_URL.",
+    "Sin fuente: usa --from-file, o define ODOO_URL, ODOO_DB, ODOO_LOGIN y ODOO_API_KEY, INVENTORY_URL u ODOO_MCP_URL.",
   );
   process.exit(1);
+}
+
+/** Webhook de n8n: responde el arreglo de variantes en JSON plano. */
+async function fetchVariantsFromWebhook() {
+  const res = await fetch(URL_WEBHOOK, {
+    headers: { accept: "application/json" },
+    signal: AbortSignal.timeout(20_000),
+  });
+  if (!res.ok) throw new Error(`Webhook HTTP ${res.status} ${res.statusText}`);
+  return res.json();
 }
 
 /** Llamada JSON-RPC a la API externa de Odoo 18. */
@@ -126,7 +142,9 @@ async function fetchVariants() {
     ? JSON.parse(await readFile(resolve(process.cwd(), FROM_FILE), "utf8"))
     : ODOO_DIRECT
       ? await fetchVariantsFromOdoo()
-      : await fetchVariantsFromMcp();
+      : USE_WEBHOOK
+        ? await fetchVariantsFromWebhook()
+        : await fetchVariantsFromMcp();
   if (!Array.isArray(variants)) {
     throw new Error("La fuente no devolvió una lista de variantes");
   }
