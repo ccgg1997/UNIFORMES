@@ -28,9 +28,9 @@ export function Header() {
           aria-label="Manantial de Moda, ir al inicio"
         >
           <Image
-            src="/images/brand/isotipo.webp"
+            src="/images/brand/mascota.webp"
             alt=""
-            width={256}
+            width={218}
             height={300}
             priority
             className="h-10 w-auto sm:h-14"
