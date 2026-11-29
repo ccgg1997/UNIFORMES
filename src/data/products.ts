@@ -18,24 +18,24 @@ export function whatsappDisplay() {
 }
 
 /**
- * Las tarjetas de colegio muestran una prenda real. Las fotos anteriores de
- * /images/colegios/ eran estudiantes generados con IA con parches ilegibles
- * ("uninodal" en vez de Comfandi).
+ * Las tarjetas de colegio muestran a los estudiantes con el uniforme. El
+ * 29-nov-2026 se probó cambiarlas por fotos de las prendas y Cristian Camilo
+ * pidió volver a estas.
  */
 export const schools: School[] = [
   {
     id: "arquidiocesanos",
     name: "Arquidiocesanos",
-    tagline: "Uniforme diario y de educación física",
-    image: "/images/productos/arqui-jardinera.webp",
-    imageAlt: "Jardinera a cuadros del uniforme de los Colegios Arquidiocesanos",
+    tagline: "Así luce puesto",
+    image: "/images/colegios/arquidiocesanos.webp",
+    imageAlt: "Estudiantes con el uniforme de los Colegios Arquidiocesanos",
   },
   {
     id: "comfandi",
     name: "Comfandi",
-    tagline: "Camibuso y sudadera",
-    image: "/images/productos/comfandi-camibuso.webp",
-    imageAlt: "Camibuso blanco tipo polo del uniforme de Comfandi",
+    tagline: "Comodidad para cada día",
+    image: "/images/colegios/comfandi.webp",
+    imageAlt: "Estudiantes con el uniforme de Comfandi",
   },
 ];
 
