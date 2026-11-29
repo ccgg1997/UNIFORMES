@@ -24,7 +24,15 @@ Fecha: 29 de noviembre de 2026. Este documento resume la auditoría de los dos s
 | bolsasromy.com, escritorio | 99 | 100 | 100 | 100 | |
 | bolsasromy.com/disena-tu-bolsa, móvil | 67 | 97 | 100 | 100 | TBT 2.410 ms por la carga del 3D |
 
-Los puntajes nuevos solo se pueden medir con PageSpeed Insights después de publicar, porque esa herramienta no llega a un servidor local.
+### Después de publicar (29-nov-2026, producción, móvil)
+
+| Página | Rendimiento | Accesibilidad | Prácticas | SEO | Métricas |
+|---|---|---|---|---|---|
+| manantialdemoda.com | 100 | 100 | 100 | 100 | LCP 0,9 s · TBT 0 ms · CLS 0 |
+| manantialdemoda.com/productos/comfandi | 99 | 100 | 100 | 100 | LCP 2,0 s · TBT 10 ms · CLS 0 (antes la prueba fallaba) |
+| bolsasromy.com/disena-tu-bolsa | 99 | 100 | 100 | 100 | LCP 1,1 s · TBT 20 ms · CLS 0,065 (antes TBT 2.410 ms) |
+
+Medido sin aceptar cookies, que es como lo mide PageSpeed Insights.
 
 ## Manantial de Moda (manantialdemoda.com)
 
