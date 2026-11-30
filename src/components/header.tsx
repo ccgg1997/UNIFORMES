@@ -27,21 +27,15 @@ export function Header() {
           className="flex shrink-0 items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:gap-3"
           aria-label="Manantial de Moda, ir al inicio"
         >
+          {/* Logo circular aprobado el 29-nov-2026: ya trae el nombre, así que
+              reemplaza a la mascota y al wordmark. */}
           <Image
-            src="/images/brand/mascota.webp"
-            alt=""
-            width={218}
-            height={300}
+            src="/images/brand/logo-manantial.webp"
+            alt="Manantial de Moda, uniformes que inspiran"
+            width={1024}
+            height={974}
             priority
-            className="h-10 w-auto sm:h-14"
-          />
-          <Image
-            src="/images/brand/wordmark.webp"
-            alt="Manantial de Moda, uniformes"
-            width={688}
-            height={200}
-            priority
-            className="h-8 w-auto sm:h-12"
+            className="h-14 w-auto sm:h-[76px]"
           />
         </Link>
 

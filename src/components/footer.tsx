@@ -46,13 +46,13 @@ export function Footer() {
       <div className="relative mx-auto w-full max-w-[1180px] px-4 pb-10 pt-10 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
           <div className="flex items-start gap-4">
-            {/* La mascota aprobada el 29-nov-2026, la misma del encabezado. */}
+            {/* El logo aprobado el 29-nov-2026, el mismo del encabezado. */}
             <Image
-              src="/images/brand/mascota.webp"
+              src="/images/brand/logo-manantial.webp"
               alt="Manantial de Moda"
-              width={218}
-              height={300}
-              className="h-16 w-auto"
+              width={1024}
+              height={974}
+              className="h-20 w-auto"
             />
             <div>
               <p className="text-[13px] font-extrabold text-ink">
