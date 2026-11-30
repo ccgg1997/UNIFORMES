@@ -50,8 +50,8 @@ export function Footer() {
             <Image
               src="/images/brand/logo-manantial.webp"
               alt="Manantial de Moda"
-              width={1024}
-              height={974}
+              width={84}
+              height={80}
               className="h-20 w-auto"
             />
             <div>

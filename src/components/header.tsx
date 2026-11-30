@@ -32,8 +32,8 @@ export function Header() {
           <Image
             src="/images/brand/logo-manantial.webp"
             alt="Manantial de Moda, uniformes que inspiran"
-            width={1024}
-            height={974}
+            width={80}
+            height={76}
             priority
             className="h-14 w-auto sm:h-[76px]"
           />
